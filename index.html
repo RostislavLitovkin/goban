@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goban Model Viewer</title>
+  <link rel="icon" type="image/x-icon" href="./blender_icon_256x256.ico">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --panel: #101010;
+      --border: #1f1f1f;
+      --accent: #8ab4ff;
+      --text: #f5f5f5;
+      --muted: #b0b0b0;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    body[data-theme="light"] {
+      --bg: #ffffff;
+      --panel: #f6f6f6;
+      --border: #e5e5e5;
+      --accent: #1a73e8;
+      --text: #0f172a;
+      --muted: #4b5563;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+    }
+    model-viewer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+    .panel {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      width: min(320px, calc(100vw - 40px));
+      display: grid;
+      gap: 6px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    h1 {
+      margin: 0;
+      letter-spacing: -0.5px;
+      font-weight: 600;
+      font-size: 28px;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .tag { display: inline-flex; gap: 8px; color: var(--accent); font-weight: 600; }
+    .controls { display: grid; gap: 6px; }
+    .control-line { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+    .footer { color: var(--muted); font-size: 13px; text-align: right; }
+    .topbar {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+    .toggle {
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .toggle:hover { border-color: var(--accent); }
+    .toggle:active { transform: translateY(1px); }
+    @media (max-width: 800px) {
+      .panel {
+        right: 12px;
+        left: 12px;
+        top: auto;
+        bottom: 12px;
+        width: auto;
+      }
+      .topbar { right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="topbar">
+      <button class="toggle" id="themeToggle" aria-label="Toggle light and dark theme">Light mode</button>
+    </div>
+    <model-viewer
+      src="./go.glb"
+      camera-controls
+      touch-action="pan-y"
+      shadow-intensity="0.8"
+      exposure="1"
+      environment-image="neutral"
+      disable-tap
+      auto-rotate
+      bounds="tight"
+      camera-target="0m 0m 0m"
+      camera-orbit="0deg 75deg 110%"
+      rotation-per-second="30deg">
+    </model-viewer>
+    <aside class="panel">
+      <div class="tag">Goban - go board</div>
+      <div class="controls">
+        <div class="control-line"><span>Orbit</span><span>Left drag</span></div>
+        <div class="control-line"><span>Pan</span><span>Right drag / two-finger drag</span></div>
+        <div class="control-line"><span>Zoom</span><span>Scroll / pinch</span></div>
+      </div>
+    </aside>
+  </div>
+  <script>
+    const body = document.body;
+    const toggle = document.getElementById('themeToggle');
+    const isLight = () => body.getAttribute('data-theme') === 'light';
+    const updateLabel = () => { toggle.textContent = isLight() ? 'Dark mode' : 'Light mode'; };
+
+    toggle.addEventListener('click', () => {
+      body.setAttribute('data-theme', isLight() ? 'dark' : 'light');
+      updateLabel();
+      localStorage.setItem('viewer-theme', body.getAttribute('data-theme'));
+    });
+
+    const saved = localStorage.getItem('viewer-theme');
+    if (saved === 'light') body.setAttribute('data-theme', 'light');
+    updateLabel();
+  </script>
+</body>
+</html>
